@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Controle Financeiro</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    .app{
+      width:100%;
+      max-width:420px;
+      background:#111827;
+      border-radius:20px;
+      padding:25px;
+      box-shadow:0 0 25px rgba(0,0,0,0.4);
+    }
+
+    .topo{
+      text-align:center;
+      margin-bottom:25px;
+    }
+
+    .topo h1{
+      font-size:28px;
+      margin-bottom:10px;
+      color:#22c55e;
+    }
+
+    .apoio{
+      background:#1e293b;
+      padding:18px;
+      border-radius:15px;
+      margin-bottom:20px;
+      text-align:center;
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    .apoio p{
+      font-size:14px;
+      line-height:1.5;
+      margin-bottom:15px;
+      color:#e5e7eb;
+    }
+
+    .mercado-btn{
+      display:inline-block;
+      background:#00b1ea;
+      color:white;
+      text-decoration:none;
+      padding:14px 20px;
+      border-radius:12px;
+      font-weight:bold;
+      transition:0.3s;
+    }
+
+    .mercado-btn:hover{
+      transform:scale(1.03);
+      background:#0095c5;
+    }
+
+    .saldo{
+      background:#16a34a;
+      padding:20px;
+      border-radius:18px;
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .saldo h2{
+      font-size:18px;
+      margin-bottom:10px;
+    }
+
+    .saldo p{
+      font-size:32px;
+      font-weight:bold;
+    }
+
+    .resumo{
+      display:flex;
+      gap:10px;
+      margin-bottom:20px;
+    }
+
+    .card{
+      flex:1;
+      padding:15px;
+      border-radius:15px;
+      text-align:center;
+    }
+
+    .entrada{
+      background:#14532d;
+    }
+
+    .saida{
+      background:#7f1d1d;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-bottom:20px;
+    }
+
+    input, select{
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      font-size:15px;
+      outline:none;
+    }
+
+    button{
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .add-btn{
+      background:#22c55e;
+      color:white;
+    }
+
+    .add-btn:hover{
+      background:#16a34a;
+    }
+
+    .reset-btn{
+      background:#ef4444;
+      color:white;
+      margin-top:10px;
+    }
+
+    .reset-btn:hover{
+      background:#dc2626;
+    }
+
+    .historico{
+      margin-top:20px;
+    }
+
+    .historico h3{
+      margin-bottom:12px;
+    }
+
+    .item{
+      background:#1e293b;
+      padding:12px;
+      border-radius:12px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .positivo{
+      color:#22c55e;
+      font-weight:bold;
+    }
+
+    .negativo{
+      color:#ef4444;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="app">
+
+    <div class="topo">
+      <h1>💰 Minhas Finanças</h1>
+    </div>
+
+    <div class="apoio">
+      <p>
+        ✨ Obrigado por usar nosso aplicativo!  
+        Seu apoio nos ajuda a continuar melhorando este projeto e trazer novas funcionalidades incríveis para você.
+      </p>
+
+      <a class="mercado-btn" href="https://mpago.la/1qhL4n8" target="_blank">
+        ❤️ Apoiar Projeto
+      </a>
+    </div>
+
+    <div class="saldo">
+      <h2>Saldo Atual</h2>
+      <p id="saldo">R$ 0,00</p>
+    </div>
+
+    <div class="resumo">
+      <div class="card entrada">
+        <h3>Entradas</h3>
+        <p id="entradas">R$ 0,00</p>
+      </div>
+
+      <div class="card saida">
+        <h3>Saídas</h3>
+        <p id="saidas">R$ 0,00</p>
+      </div>
+    </div>
+
+    <form id="form">
+      <input type="text" id="descricao" placeholder="Descrição" required>
+
+      <input type="number" id="valor" placeholder="Valor" required>
+
+      <select id="tipo">
+        <option value="entrada">Entrada</option>
+        <option value="saida">Saída</option>
+      </select>
+
+      <button class="add-btn" type="submit">
+        ➕ Adicionar
+      </button>
+    </form>
+
+    <button class="reset-btn" onclick="resetarTudo()">
+      🗑️ Resetar Valores
+    </button>
+
+    <div class="historico">
+      <h3>📜 Histórico</h3>
+
+      <div id="lista"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let transacoes = JSON.parse(localStorage.getItem("transacoes")) || [];
+
+    const saldo = document.getElementById("saldo");
+    const entradas = document.getElementById("entradas");
+    const saidas = document.getElementById("saidas");
+    const lista = document.getElementById("lista");
+
+    function atualizarTela(){
+
+      lista.innerHTML = "";
+
+      let totalEntradas = 0;
+      let totalSaidas = 0;
+
+      transacoes.forEach((item, index) => {
+
+        if(item.tipo === "entrada"){
+          totalEntradas += item.valor;
+        } else {
+          totalSaidas += item.valor;
+        }
+
+        const div = document.createElement("div");
+        div.classList.add("item");
+
+        div.innerHTML = `
+          <span>${item.descricao}</span>
+          <span class="${item.tipo === 'entrada' ? 'positivo' : 'negativo'}">
+            ${item.tipo === 'entrada' ? '+' : '-'} R$ ${item.valor.toFixed(2)}
+          </span>
+        `;
+
+        lista.appendChild(div);
+      });
+
+      const total = totalEntradas - totalSaidas;
+
+      saldo.innerText = `R$ ${total.toFixed(2)}`;
+      entradas.innerText = `R$ ${totalEntradas.toFixed(2)}`;
+      saidas.innerText = `R$ ${totalSaidas.toFixed(2)}`;
+
+      localStorage.setItem("transacoes", JSON.stringify(transacoes));
+    }
+
+    document.getElementById("form").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      const descricao = document.getElementById("descricao").value;
+      const valor = Number(document.getElementById("valor").value);
+      const tipo = document.getElementById("tipo").value;
+
+      transacoes.push({
+        descricao,
+        valor,
+        tipo
+      });
+
+      atualizarTela();
+
+      this.reset();
+    });
+
+    function resetarTudo(){
+
+      if(confirm("Deseja apagar todos os valores e histórico?")){
+        transacoes = [];
+        atualizarTela();
+      }
+
+    }
+
+    atualizarTela();
+  </script>
+
+</body>
+</html>
